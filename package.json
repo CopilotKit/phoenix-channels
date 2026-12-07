@@ -1,7 +1,6 @@
 {
   "name": "@copilotkit/phoenix-channels",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The server side of the Phoenix Channels protocol for Node.js.",
   "license": "MIT",
   "keywords": [
@@ -16,11 +15,15 @@
     "type": "git",
     "url": "git+https://github.com/CopilotKit/phoenix-channels.git"
   },
+  "bugs": {
+    "url": "https://github.com/CopilotKit/phoenix-channels/issues"
+  },
   "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": ">=22"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "import": {
@@ -69,11 +72,14 @@
     }
   },
   "bin": {
-    "phoenix-channels-conformance": "./dist/conformance-cli.js"
+    "phoenix-channels-conformance": "dist/conformance-cli.js"
   },
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsdown",
     "test": "vitest run",

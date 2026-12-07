@@ -13,6 +13,11 @@ interface Manifest {
   name?: string;
   license?: string;
   private?: boolean;
+  homepage?: string;
+  repository?: { type?: string; url?: string };
+  bugs?: { url?: string };
+  publishConfig?: Record<string, unknown>;
+  sideEffects?: boolean;
   version?: string;
   engines?: Record<string, string>;
   dependencies?: Record<string, string>;
@@ -33,12 +38,21 @@ function readManifest(): Manifest {
 describe("the shape of the package", () => {
   const manifest = readManifest();
 
-  it("has the name, the licence and the unpublished state", () => {
+  it("has the name, the licence and the published state", () => {
     expect(manifest.name).toBe("@copilotkit/phoenix-channels");
     expect(manifest.license).toBe("MIT");
-    expect(manifest.private).toBe(true);
-    expect(manifest.version).toBe("0.0.0");
+    expect(manifest.private).toBeUndefined();
+    expect(manifest.version).toBe("0.1.0");
     expect(manifest.engines?.node).toBe(">=22");
+  });
+
+  it("publishes in public, from the public repository, with no side effects on import", () => {
+    const repo = "https://github.com/CopilotKit/phoenix-channels";
+    expect(manifest.publishConfig).toEqual({ access: "public" });
+    expect(manifest.repository).toEqual({ type: "git", url: `git+${repo}.git` });
+    expect(manifest.homepage).toBe(`${repo}#readme`);
+    expect(manifest.bugs).toEqual({ url: `${repo}/issues` });
+    expect(manifest.sideEffects).toBe(false);
   });
 
   it("depends on the official client and the websocket module, and on nothing else", () => {
@@ -61,7 +75,8 @@ describe("the shape of the package", () => {
   });
 
   it("has the one command and ships only the build", () => {
-    expect(Object.keys(manifest.bin ?? {})).toEqual(["phoenix-channels-conformance"]);
+    // No "./" before the path: npm publish drops a bin entry written that way.
+    expect(manifest.bin).toEqual({ "phoenix-channels-conformance": "dist/conformance-cli.js" });
     expect(manifest.files).toEqual(["dist"]);
   });
 

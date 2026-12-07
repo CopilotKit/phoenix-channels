@@ -14,15 +14,11 @@ The package has three parts:
 
 ## Install
 
-The package is not on npm yet. Build it from a checkout and install the tarball:
-
 ```sh
-git clone https://github.com/CopilotKit/phoenix-channels.git
-cd phoenix-channels
-pnpm install && pnpm build && pnpm pack
-# in your project:
-npm install /path/to/phoenix-channels/copilotkit-phoenix-channels-0.0.0.tgz
+npm install @copilotkit/phoenix-channels
 ```
+
+The package needs Node.js 22 or later. It ships ESM and CommonJS builds with types.
 
 ## Compatibility
 
