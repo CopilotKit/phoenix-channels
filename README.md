@@ -12,7 +12,25 @@ The package has three parts:
 - the **raw socket test client** that the suite and your own tests use to send exactly the
   frames they choose.
 
-The package is not published.
+## Install
+
+The package is not on npm yet. Build it from a checkout and install the tarball:
+
+```sh
+git clone https://github.com/CopilotKit/phoenix-channels.git
+cd phoenix-channels
+pnpm install && pnpm build && pnpm pack
+# in your project:
+npm install /path/to/phoenix-channels/copilotkit-phoenix-channels-0.0.0.tgz
+```
+
+## Compatibility
+
+- Phoenix Channels wire format version 2 (`vsn=2.0.x`, the JSON serializer), as Phoenix 1.8
+  speaks it. Wire format version 1 and long-poll are not served.
+- Clients: the official `phoenix` JavaScript client 1.8 (the suite drives 1.8.8), and any client
+  that speaks to a Phoenix 1.8 server over websocket.
+- Node 22 or newer.
 
 ## What it is not
 
@@ -269,4 +287,4 @@ pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && p
 
 ## Licence
 
-MIT. Maintained by CopilotKit.
+MIT, see [LICENSE](LICENSE). Maintained by CopilotKit.
