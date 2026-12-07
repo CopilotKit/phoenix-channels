@@ -88,7 +88,7 @@
     "*.{ts,mts,js,mjs}": "eslint --fix"
   },
   "dependencies": {
-    "phoenix": "1.8.8",
+    "phoenix": "1.8.17",
     "ws": "8.23.1"
   },
   "devDependencies": {
