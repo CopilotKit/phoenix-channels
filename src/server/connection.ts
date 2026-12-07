@@ -33,8 +33,12 @@ export interface OpenSocket {
   on(event: "ping" | "pong", listener: (data: Buffer) => void): unknown;
   on(event: "error", listener: (error: Error) => void): unknown;
   on(event: "close", listener: (code: number, reason: Buffer) => void): unknown;
-  /** Sends one message. */
-  send(data: string, options: { binary: boolean; compress: boolean }): void;
+  /** Sends one message; `callback` is called when it has been written to the network. */
+  send(
+    data: string,
+    options: { binary: boolean; compress: boolean },
+    callback?: (error?: Error) => void,
+  ): void;
   /** Sends a close frame. */
   close(code: number, reason: string): void;
   /** Destroys the connection at once. */
@@ -50,6 +54,15 @@ const open = 1;
 
 /** How long after its own close frame a connection may stay before it is destroyed. */
 export const closeWaitMs = 1_000;
+
+/** A topic that holds this many inputs stops its socket reading until it holds none. */
+export const maxQueuedInputs = 1024;
+
+/**
+ * A socket that holds this many bytes it has not yet written (or two of its largest frames,
+ * when that is more) stops reading until it holds fewer.
+ */
+export const minBufferedBytesLimit = 1024 * 1024;
 
 /** What a connection needs of its server. */
 export interface ConnectionHost {
@@ -163,6 +176,9 @@ export class Connection implements TopicHost {
   /** The topic whose join is being decided; the socket takes no frame meanwhile (rule T2). */
   private joining: Topic | undefined;
   private closing = false;
+  /** True while the socket does not read from the network. */
+  private readPaused = false;
+  private readonly bufferedBytesLimit: number;
   /** The planned stop this socket is part of; `undefined` while there is none. */
   private stopping: StopOrder | undefined;
   private finished = false;
@@ -179,6 +195,7 @@ export class Connection implements TopicHost {
     private readonly host: ConnectionHost,
   ) {
     this.path = options.path;
+    this.bufferedBytesLimit = Math.max(minBufferedBytesLimit, 2 * options.maxFrameBytes);
     this.ended = new Promise((resolve) => {
       this.settleEnded = resolve;
     });
@@ -209,10 +226,14 @@ export class Connection implements TopicHost {
   write(frame: Frame): boolean {
     if (this.closing || this.ws.readyState !== open) return false;
     const [joinRef, ref, topic, event, payload] = frame;
-    this.ws.send(encodeFrame({ joinRef, ref, topic, event, payload }), {
-      binary: false,
-      compress: false,
-    });
+    this.ws.send(
+      encodeFrame({ joinRef, ref, topic, event, payload }),
+      { binary: false, compress: false },
+      () => {
+        if (this.readPaused) this.updateReading();
+      },
+    );
+    if (this.ws.bufferedAmount >= this.bufferedBytesLimit) this.updateReading();
     return true;
   }
 
@@ -234,6 +255,7 @@ export class Connection implements TopicHost {
   }
 
   topicIdle(): void {
+    this.updateReading();
     this.closeIfDrained();
   }
 
@@ -334,6 +356,28 @@ export class Connection implements TopicHost {
     if (this.closing || this.stopping) return;
     this.inbox.push({ data, isBinary });
     this.pump();
+    this.updateReading();
+  }
+
+  /**
+   * Reads from the network only while no join is decided, no topic holds too many inputs, and
+   * the bytes not yet written are below the limit. So a client that sends faster than its
+   * topics handle, or does not read what it is answered, makes the server hold a bounded
+   * amount for it: the rest of what it sends waits in the network.
+   */
+  private updateReading(): void {
+    if (this.closing) return;
+    const pause = this.joining !== undefined || this.holdsTooMuch();
+    if (pause === this.readPaused) return;
+    this.readPaused = pause;
+    if (pause) this.ws.pause();
+    else this.ws.resume();
+  }
+
+  private holdsTooMuch(): boolean {
+    if (this.ws.bufferedAmount >= this.bufferedBytesLimit) return true;
+    for (const topic of this.topics.values()) if (topic.queued >= maxQueuedInputs) return true;
+    return false;
   }
 
   /** Handles what was read, one message at a time, in arrival order; waits while a join is decided. */
@@ -381,7 +425,7 @@ export class Connection implements TopicHost {
     old?.end({ why: "replaced" });
     const joined = new Topic(topic, joinRef, this.handle, this);
     this.joining = joined;
-    this.ws.pause();
+    this.updateReading();
     this.callbackStarted();
     const decide = (decided: Decided): void => {
       this.callbackEnded();
@@ -436,7 +480,7 @@ export class Connection implements TopicHost {
 
   private readOn(): void {
     if (this.closing) return;
-    this.ws.resume();
+    this.updateReading();
     this.pump();
     this.closeIfDrained();
   }

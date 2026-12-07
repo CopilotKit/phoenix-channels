@@ -86,6 +86,11 @@ export class Topic implements JoinedTopic<unknown> {
     this.signal = this.controller.signal;
   }
 
+  /** How many inputs wait in the queue. */
+  get queued(): number {
+    return this.queue.length;
+  }
+
   /** True while an input waits or runs. */
   get busy(): boolean {
     return this.running || this.queue.length > 0;

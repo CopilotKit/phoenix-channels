@@ -232,7 +232,13 @@ export function createPhoenixServer(options: PhoenixServerOptions): PhoenixServe
   async function upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): Promise<void> {
     const deciding = (): void => undefined;
     socket.on("error", deciding);
-    const url = new URL(request.url ?? "/", "http://localhost");
+    let url: URL;
+    try {
+      url = new URL(request.url ?? "/", "http://localhost");
+    } catch {
+      // A request target that is not a URL, such as an absolute one with an unclosed `[`.
+      return answer(socket, empty(400));
+    }
     const path = url.pathname.endsWith(suffix) ? url.pathname.slice(0, -suffix.length) : undefined;
     const served = path === undefined ? undefined : paths.get(path);
     if (!served) return answer(socket, empty(404));
@@ -274,7 +280,11 @@ export function createPhoenixServer(options: PhoenixServerOptions): PhoenixServe
   return {
     attach(source: UpgradeSource): void {
       source.on("upgrade", (request, socket, head) => {
-        void upgrade(request, socket, head);
+        // A request must never end the process: what nothing above handled ends its connection.
+        upgrade(request, socket, head).catch((error: unknown) => {
+          host.report(error, { during: "connect", path: "" });
+          socket.destroy();
+        });
       });
     },
     broadcast(topic: string, event: string, payload: JsonObject = {}): number {
