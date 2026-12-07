@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+# Target files that the tests write and remove.
+.tmp-test/

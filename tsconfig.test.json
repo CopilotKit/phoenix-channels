@@ -1,0 +1,11 @@
+{
+  "//": "Type coverage for the test tree. It extends the root project and drops rootDir, because the configuration files at the root are checked too. Nothing is emitted from this project.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src", "vitest.config.ts", "tsdown.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}
