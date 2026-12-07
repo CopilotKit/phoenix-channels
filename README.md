@@ -14,21 +14,17 @@ The package has three parts:
 
 ## Install
 
-The package is not on npm yet. Build it from a checkout and install the tarball:
-
 ```sh
-git clone https://github.com/CopilotKit/phoenix-channels.git
-cd phoenix-channels
-pnpm install && pnpm build && pnpm pack
-# in your project:
-npm install /path/to/phoenix-channels/copilotkit-phoenix-channels-0.0.0.tgz
+npm install @copilotkit/phoenix-channels
 ```
+
+The package needs Node.js 22 or later. It ships ESM and CommonJS builds with types.
 
 ## Compatibility
 
 - Phoenix Channels wire format version 2 (`vsn=2.0.x`, the JSON serializer), as Phoenix 1.8
   speaks it. Wire format version 1 and long-poll are not served.
-- Clients: the official `phoenix` JavaScript client 1.8 (the suite drives 1.8.8), and any client
+- Clients: the official `phoenix` JavaScript client 1.8 (the suite drives 1.8.17), and any client
   that speaks to a Phoenix 1.8 server over websocket.
 - Node 22 or newer.
 
@@ -236,7 +232,7 @@ On Node 22 the official client does not try again by itself after a refused upgr
 because Node 22's websocket reports the refusal as an error with no close. So A07 makes the
 second attempt itself, on every Node, and requires both refusals.
 
-The cases drive the official `phoenix` client, version 1.8.8, and the raw socket test client.
+The cases drive the official `phoenix` client, version 1.8.17, and the raw socket test client.
 `cases`, exported beside `runConformance`, lists each case with its title and what it needs.
 
 ## Limits
@@ -284,6 +280,13 @@ close frame, and read how the server closed it.
 pnpm install
 pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:exports
 ```
+
+## Release
+
+To release, change `version` in `package.json` in a pull request and merge it to `main`. The
+`Release` workflow (`.github/workflows/publish-release.yml`) then publishes that version to npm
+with trusted publishing and provenance, and makes the `v<version>` tag and GitHub release. If
+the version is already on npm, the workflow does nothing.
 
 ## Licence
 

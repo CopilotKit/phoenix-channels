@@ -212,7 +212,7 @@ const b03: ConformanceCase = {
   title: "the official client joins and leaves: ok, ok, then `phx_close`",
   needs,
   requiredBy:
-    "official client 1.8.8: join and leave; Phoenix 1.8 socket.ex (the close after a leave)",
+    "official client 1.8.17: join and leave; Phoenix 1.8 socket.ex (the close after a leave)",
   offered: hasTopic,
   run: async (context) => {
     const profile = needTopicSocket(context);
@@ -379,7 +379,7 @@ const b10: ConformanceCase = {
   id: "B10",
   title: "the official client sees the failure as a channel error, and joins again",
   needs: `${needs}, with a message that makes its handler fail`,
-  requiredBy: "official client 1.8.8: `phx_error` sets `errored` and starts the rejoin timer",
+  requiredBy: "official client 1.8.17: `phx_error` sets `errored` and starts the rejoin timer",
   offered: hasTopic,
   run: async (context) => {
     const profile = needTopicSocket(context);
@@ -411,7 +411,7 @@ const b11: ConformanceCase = {
   title: "after a disconnect and a connect, the official client joins the topic again",
   needs,
   requiredBy:
-    "a released client's watchdog: disconnect, then connect; official client 1.8.8 rejoins",
+    "a released client's watchdog: disconnect, then connect; official client 1.8.17 rejoins",
   offered: hasTopic,
   run: async (context) => {
     const profile = needTopicSocket(context);

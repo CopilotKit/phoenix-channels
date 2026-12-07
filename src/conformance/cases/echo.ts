@@ -240,7 +240,7 @@ const e07: ConformanceCase = {
   needs,
   // Phoenix 1.8.5 lib/phoenix/channel/server.ex, lines 451 to 459 and 507 to 508: a channel
   // that stops normally sends `phx_close` with its join reference, and no reply.
-  requiredBy: "Phoenix 1.8 channel/server.ex (a normal stop); official client 1.8.8, onClose",
+  requiredBy: "Phoenix 1.8 channel/server.ex (a normal stop); official client 1.8.17, onClose",
   offered: hasEcho,
   run: async (context) => {
     const profile = needEchoSocket(context);

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       phoenix:
-        specifier: 1.8.8
-        version: 1.8.8
+        specifier: 1.8.17
+        version: 1.8.17
       ws:
         specifier: 8.23.1
         version: 8.23.1
@@ -1522,8 +1522,8 @@ packages:
     resolution: {integrity: sha512-//nshmD55c46FuFw26xV/xFAaB5HF9Xdap7HJBBnrKdAd6/GxDBaNA1870O79+9ueg61cZLSVc+OaFlfmObYVQ==}
     engines: {node: '>= 14.16'}
 
-  phoenix@1.8.8:
-    resolution: {integrity: sha512-dHbnj+eERgKqDu1dACsJNp4JWxtWO+598STHaGPhzA5DqNG4jeq5WmkjXsaMYsDMFEsygtFovdrhVtDHTN7V+A==}
+  phoenix@1.8.17:
+    resolution: {integrity: sha512-lu+Cnz+o6QGG3rmTg4rAJbnBLSEjKDTtkD3PeTC3DLBP0zjBfEmQ7yOZniMTRpmMowlrUVRfoC693xxv+Yqa4Q==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -3278,7 +3278,7 @@ snapshots:
 
   pathval@2.0.1: {}
 
-  phoenix@1.8.8: {}
+  phoenix@1.8.17: {}
 
   picocolors@1.1.1: {}
 

@@ -32,7 +32,7 @@ const a14: ConformanceCase = {
   title: "an idle socket is closed with 1002, and a socket that sends heartbeats is not",
   needs: "a socket with an idle timeout",
   requiredBy:
-    "the reference server's websocket layer: an idle timeout closes with 1002; official client 1.8.8 reconnects after any code but 1000",
+    "the reference server's websocket layer: an idle timeout closes with 1002; official client 1.8.17 reconnects after any code but 1000",
   offered: (target) => withIdleTimeout(target).length > 0,
   deadlineMs: (target) =>
     // For each socket: the limit, and a quarter of it more for the fifth heartbeat.
@@ -144,7 +144,7 @@ const s01: ConformanceCase = {
     "a planned stop closes a socket that holds a topic with 1012, and the official client connects again",
   needs: "a planned stop, and a topic the server lets the caller join",
   requiredBy:
-    "Phoenix 1.8 socket.ex (a drained socket closes with 1012); official client 1.8.8 reconnects; a released client reads the code 1012",
+    "Phoenix 1.8 socket.ex (a drained socket closes with 1012); official client 1.8.17 reconnects; a released client reads the code 1012",
   offered: offersStopWithTopic,
   deadlineMs: stopDeadlineMs,
   beforeStop: async (context) => {
@@ -164,7 +164,7 @@ const s02: ConformanceCase = {
     "a planned stop closes a socket that holds no topic with 1012, and the official client connects again",
   needs: "a planned stop, on a server that declares no difference for a socket with no topic",
   requiredBy:
-    "official client 1.8.8 does not reconnect after 1000, so a planned stop must send 1012 to every socket",
+    "official client 1.8.17 does not reconnect after 1000, so a planned stop must send 1012 to every socket",
   offered: offersStopWithoutTopic,
   deadlineMs: stopDeadlineMs,
   beforeStop: async (context) => {
