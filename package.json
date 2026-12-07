@@ -89,7 +89,7 @@
   },
   "dependencies": {
     "phoenix": "1.8.8",
-    "ws": "8.22.0"
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.3",

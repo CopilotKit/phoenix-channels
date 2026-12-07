@@ -43,7 +43,7 @@ describe("the shape of the package", () => {
 
   it("depends on the official client and the websocket module, and on nothing else", () => {
     expect(Object.keys(manifest.dependencies ?? {})).toEqual(["phoenix", "ws"]);
-    expect(manifest.dependencies?.ws).toBe("8.22.0");
+    expect(manifest.dependencies?.ws).toBe("8.23.1");
     expect(manifest.dependencies?.phoenix).toBe("1.8.8");
     expect(Object.keys(manifest.devDependencies ?? {})).not.toContain("ws");
   });

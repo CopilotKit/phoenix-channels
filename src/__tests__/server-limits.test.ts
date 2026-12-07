@@ -27,12 +27,12 @@ afterEach(async () => {
 });
 
 /** One masked text frame, as a client sends it (RFC 6455, section 5.3). */
-function masked(text: string): Buffer {
+function masked(text: string, opcode = 0x1): Buffer {
   const data = Buffer.from(text, "utf8");
   if (data.length > 125) throw new Error("Short frames only.");
   const mask = randomBytes(4);
   const body = Buffer.from(data.map((byte, index) => byte ^ mask[index % 4]));
-  return Buffer.concat([Buffer.from([0x81, 0x80 | data.length]), mask, body]);
+  return Buffer.concat([Buffer.from([0x80 | opcode, 0x80 | data.length]), mask, body]);
 }
 
 /** A raw connection to `/socket`, upgraded; it reads only when told to. */
@@ -176,4 +176,18 @@ describe("a client that sends and does not read what the server answers", () => 
     await until(() => parsed() === total, 20_000);
     expect(parsed()).toBe(total);
   }, 30_000);
+});
+
+describe("a client that sends pings and does not read the pongs", () => {
+  it("has its connection ended, and the server does not hold the pongs", async () => {
+    await countingServer();
+    const socket = await rawUpgrade(running?.origin ?? "");
+    socket.on("error", () => undefined);
+    const ended = new Promise<void>((resolve) => socket.once("close", () => resolve()));
+    socket.pause();
+    const ping = masked("p".repeat(125), 0x9);
+    socket.write(Buffer.concat(Array.from({ length: 100_000 }, () => ping)));
+    const result = await Promise.race([ended.then(() => "ended"), sleep(5000).then(() => "open")]);
+    expect(result).toBe("ended");
+  }, 15_000);
 });
