@@ -162,12 +162,21 @@ describe("a client that sends faster than the server handles", () => {
 
 describe("a client that sends and does not read what the server answers", () => {
   it("is read no further while the server holds too many bytes for it, and nothing is lost", async () => {
-    const { parsed } = await countingServer();
+    // Each answer is about 1 KB, so the answers to all the messages (about 50 MB) are more than
+    // the network buffers of any system hold: the server must hold the rest, or stop reading.
+    const pad = "x".repeat(1000);
+    const { parsed } = await countingServer({
+      pattern: "room:*",
+      join: () => ({
+        ok: true,
+        callbacks: { handleIn: () => ({ status: "ok", response: { pad } }) },
+      }),
+    });
     const socket = await rawUpgrade(running?.origin ?? "");
     socket.pause();
-    const frames: Buffer[] = [];
-    for (let index = 0; index < total; index += 1)
-      frames.push(masked(JSON.stringify([null, String(index), "phoenix", "heartbeat", {}])));
+    const frames = [masked(JSON.stringify(["1", "1", "room:1", "phx_join", {}]))];
+    for (let index = 0; index < total - 1; index += 1)
+      frames.push(masked(JSON.stringify(["1", String(index + 2), "room:1", "x", {}])));
     socket.write(Buffer.concat(frames));
     await sleep(1500);
     expect(parsed()).toBeLessThan(total / 2);
@@ -181,13 +190,16 @@ describe("a client that sends and does not read what the server answers", () => 
 describe("a client that sends pings and does not read the pongs", () => {
   it("has its connection ended, and the server does not hold the pongs", async () => {
     await countingServer();
+    const server = running?.server;
     const socket = await rawUpgrade(running?.origin ?? "");
     socket.on("error", () => undefined);
-    const ended = new Promise<void>((resolve) => socket.once("close", () => resolve()));
     socket.pause();
+    await until(() => server?.socketCount() === 1, 2000);
+    expect(server?.socketCount()).toBe(1);
     const ping = masked("p".repeat(125), 0x9);
     socket.write(Buffer.concat(Array.from({ length: 100_000 }, () => ping)));
-    const result = await Promise.race([ended.then(() => "ended"), sleep(5000).then(() => "open")]);
-    expect(result).toBe("ended");
+    // The server's side is watched: a paused client may not see the end until it reads.
+    await until(() => server?.socketCount() === 0, 5000);
+    expect(server?.socketCount()).toBe(0);
   }, 15_000);
 });
