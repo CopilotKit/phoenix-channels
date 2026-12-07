@@ -140,3 +140,32 @@ jobs:
           fi
           gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
             --title "${TAG}" --generate-notes
+
+      - name: Notify Slack on success
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_OSS_ALERTS }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          VERSION="v${RELEASE_VERSION}"
+          if [ -n "$SLACK_WEBHOOK" ]; then
+            payload=$(jq -nc --arg ver "$VERSION" --arg rel "$RELEASE_VERSION" --arg repo "$GH_REPOSITORY" \
+              '{text: "📦 *@copilotkit/phoenix-channels \($ver) published*\nnpm: https://www.npmjs.com/package/@copilotkit/phoenix-channels/v/\($rel)\nRelease: https://github.com/\($repo)/releases/tag/\($ver)"}')
+            curl -s -X POST "$SLACK_WEBHOOK" \
+              -H "Content-Type: application/json" \
+              -d "$payload" || true
+          fi
+
+      - name: Notify Slack on failure
+        if: failure()
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_OSS_ALERTS }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ -n "$SLACK_WEBHOOK" ]; then
+            payload=$(jq -nc --arg repo "$GH_REPOSITORY" \
+              '{text: "❌ *phoenix-channels release failed*\n<https://github.com/\($repo)/actions/workflows/publish-release.yml|View runs>"}')
+            curl -s -X POST "$SLACK_WEBHOOK" \
+              -H "Content-Type: application/json" \
+              -d "$payload" || true
+          fi

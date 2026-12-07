@@ -1,0 +1,16 @@
+# Zizmor static analysis config (see the zizmor documentation, "Configuration").
+#
+# Each ignore below is an intentional pattern that zizmor flags conservatively.
+# Adding a rule here REQUIRES a comment explaining why it is safe.
+
+rules:
+  # ─── dangerous-triggers ────────────────────────────────────────────────
+  # `notify-pr.yml` uses `pull_request_target` intentionally: it needs
+  # `secrets.SLACK_WEBHOOK_OSS_ALERTS` to fire on PRs from forks. It does NOT
+  # check out PR HEAD, runs nothing from the PR, and the top-level
+  # `permissions: {}` zero-scopes `GITHUB_TOKEN`. Only
+  # `pull_request.{title,html_url,number}` and `github.actor` are exposed, and
+  # all of them are passed via `env:` so shell interpolation is not possible.
+  dangerous-triggers:
+    ignore:
+      - notify-pr.yml
