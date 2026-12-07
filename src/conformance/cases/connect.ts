@@ -44,7 +44,7 @@ const a01: ConformanceCase = {
   title: "a valid credential opens the socket, and a heartbeat is answered",
   needs: null,
   requiredBy:
-    "Phoenix 1.8 transports/websocket.ex (the subprotocol answer); official client 1.8.8, transportConnect",
+    "Phoenix 1.8 transports/websocket.ex (the subprotocol answer); official client 1.8.17, transportConnect",
   offered: anyTarget,
   run: (context) =>
     context.eachSocket(context.target.sockets, async (profile) => {
@@ -124,7 +124,7 @@ const a06: ConformanceCase = {
   id: "A06",
   title: "the official client opens the socket and its heartbeats are answered",
   needs: null,
-  requiredBy: "official client 1.8.8: endPointURL, sendHeartbeat; the released clients' options",
+  requiredBy: "official client 1.8.17: endPointURL, sendHeartbeat; the released clients' options",
   offered: anyTarget,
   run: (context) =>
     context.eachSocket(context.target.sockets, async (profile) => {

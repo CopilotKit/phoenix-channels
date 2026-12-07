@@ -29,7 +29,7 @@ const a10: ConformanceCase = {
   id: "A10",
   title: "the official client sees the refused join as an error, and joins again",
   needs: null,
-  requiredBy: "official client 1.8.8: a join error sets `errored` and starts the rejoin timer",
+  requiredBy: "official client 1.8.17: a join error sets `errored` and starts the rejoin timer",
   offered: anyTarget,
   run: async (context) => {
     const profile = context.target.sockets[0];

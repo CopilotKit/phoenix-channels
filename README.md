@@ -24,7 +24,7 @@ The package needs Node.js 22 or later. It ships ESM and CommonJS builds with typ
 
 - Phoenix Channels wire format version 2 (`vsn=2.0.x`, the JSON serializer), as Phoenix 1.8
   speaks it. Wire format version 1 and long-poll are not served.
-- Clients: the official `phoenix` JavaScript client 1.8 (the suite drives 1.8.8), and any client
+- Clients: the official `phoenix` JavaScript client 1.8 (the suite drives 1.8.17), and any client
   that speaks to a Phoenix 1.8 server over websocket.
 - Node 22 or newer.
 
@@ -232,7 +232,7 @@ On Node 22 the official client does not try again by itself after a refused upgr
 because Node 22's websocket reports the refusal as an error with no close. So A07 makes the
 second attempt itself, on every Node, and requires both refusals.
 
-The cases drive the official `phoenix` client, version 1.8.8, and the raw socket test client.
+The cases drive the official `phoenix` client, version 1.8.17, and the raw socket test client.
 `cases`, exported beside `runConformance`, lists each case with its title and what it needs.
 
 ## Limits

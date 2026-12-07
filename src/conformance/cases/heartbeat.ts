@@ -4,7 +4,7 @@ const a08: ConformanceCase = {
   id: "A08",
   title: "each heartbeat on the topic `phoenix` is answered ok, with its own reference",
   needs: null,
-  requiredBy: "Phoenix 1.8 socket.ex (the heartbeat clause); official client 1.8.8, sendHeartbeat",
+  requiredBy: "Phoenix 1.8 socket.ex (the heartbeat clause); official client 1.8.17, sendHeartbeat",
   offered: () => true,
   run: (context) =>
     context.eachSocket(context.target.sockets, async (profile) => {
