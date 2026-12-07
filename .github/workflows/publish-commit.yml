@@ -1,0 +1,35 @@
+name: Publish Preview
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # `pnpm exec`, NOT `npx`. `npx pkg-pr-new` would resolve the `latest`
+      # dist-tag at run time and execute whatever bytes the registry served,
+      # with no integrity check: an arbitrary-code-execution seam on every PR.
+      #
+      # `pkg-pr-new` is an EXACT-pinned devDependency, so the
+      # `pnpm install --frozen-lockfile` above has already verified its tarball
+      # against the reviewed sha512 in pnpm-lock.yaml — substituted bytes fail
+      # the install with ERR_PNPM_TARBALL_INTEGRITY and this step never runs.
+      # `pnpm exec` then runs THOSE verified bytes out of node_modules and
+      # fetches nothing. Do not reintroduce `npx` here.
+      #
+      # WHEN THIS FAILS: pkg-pr-new cut a new release and you want it. Bump the
+      # exact version in package.json's devDependencies and regenerate the
+      # lockfile (`pnpm install`) so a reviewed integrity hash lands in the
+      # diff. Do not widen the specifier to a range to avoid that review.
+      - run: pnpm exec pkg-pr-new publish
