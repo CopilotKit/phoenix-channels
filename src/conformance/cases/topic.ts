@@ -30,6 +30,8 @@ import type {
  */
 
 const unmatched = { reason: "unmatched topic" };
+/** The payload of `phx_error` since Phoenix 1.8.17 socket.ex, `encode_on_exit`. */
+const channelCrash = { reason: "channel_crash" };
 /** The delay before the official client joins a channel again, in the cases that wait for it. */
 export const rejoinEveryMs = 200;
 
@@ -331,7 +333,7 @@ const b09: ConformanceCase = {
   id: "B09",
   title: "a handler that fails sends `phx_error`; the socket stays open and the topic is gone",
   needs: `${needs}, with a message that makes its handler fail`,
-  requiredBy: "Phoenix 1.8 socket.ex (a channel process that exits abnormally)",
+  requiredBy: "Phoenix 1.8.17 socket.ex, encode_on_exit (a channel process that exits abnormally)",
   offered: hasTopic,
   run: async (context) => {
     const profile = needTopicSocket(context);
@@ -342,7 +344,7 @@ const b09: ConformanceCase = {
     const expected: Frame[] = [await rawJoin(context, socket, instance, "1")];
     socket.sendFrame(["1", "2", topic, instance.crashPush.event, instance.crashPush.payload]);
     // No reply to the message: the failure is reported on the topic, with the join reference.
-    expected.push(["1", "1", topic, "phx_error", {}]);
+    expected.push(["1", "1", topic, "phx_error", channelCrash]);
     await context.arrived(socket, expected);
     socket.sendFrame(heartbeat("3"));
     expected.push(reply(null, "3", "phoenix", "ok", {}));
@@ -398,7 +400,7 @@ const b10: ConformanceCase = {
     const record: FrameRecord = joining.client;
     await context.transcript(record, [
       first,
-      [first[0], first[0], instance.topic, "phx_error", {}],
+      [first[0], first[0], instance.topic, "phx_error", channelCrash],
       second,
     ]);
   },

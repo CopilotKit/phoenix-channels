@@ -489,7 +489,7 @@ describe("a callback that fails (Q3)", () => {
       socket.sendFrame([null, "3", "phoenix", "heartbeat", {}]);
       expect(await framesOf(socket, 3)).toEqual([
         reply("1", "1", "room:1", "ok"),
-        ["1", "1", "room:1", "phx_error", {}],
+        ["1", "1", "room:1", "phx_error", { reason: "channel_crash" }],
         heartbeatOk("3"),
       ]);
       expect(ends).toHaveLength(1);
@@ -554,12 +554,12 @@ describe("a leave, and the end of a topic (Q4)", () => {
 });
 
 describe("a topic the host closes", () => {
-  it.each<["close" | "error", string, TopicEnd["why"]]>([
-    ["close", "phx_close", "closed"],
-    ["error", "phx_error", "failed"],
+  it.each<["close" | "error", string, object, TopicEnd["why"]]>([
+    ["close", "phx_close", {}, "closed"],
+    ["error", "phx_error", { reason: "channel_crash" }, "failed"],
   ])(
     "close(%j) writes %s and ends the topic, and a reply returned after it is not written",
-    async (how, event, why) => {
+    async (how, event, payload, why) => {
       const ends: TopicEnd[] = [];
       const { origin } = await serve(
         route("room:*", ({ joined }) => ({
@@ -578,7 +578,7 @@ describe("a topic the host closes", () => {
       socket.sendFrame(["1", "2", "room:1", "go", {}]);
       expect(await framesOf(socket, 2)).toEqual([
         reply("1", "1", "room:1", "ok"),
-        ["1", "1", "room:1", event, {}],
+        ["1", "1", "room:1", event, payload],
       ]);
       expect(ends.map((end) => end.why)).toEqual([why]);
     },

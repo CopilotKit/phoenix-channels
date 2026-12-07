@@ -165,8 +165,10 @@ export class Topic implements JoinedTopic<unknown> {
     else this.endedBeforeAccept = end;
   }
 
+  /** `phx_error` has the payload of Phoenix 1.8.17 socket.ex, `encode_on_exit`. */
   private writeEnd(event: "phx_close" | "phx_error"): void {
-    this.host.write([this.joinRef, this.joinRef, this.topic, event, {}]);
+    const payload = event === "phx_error" ? { reason: "channel_crash" } : {};
+    this.host.write([this.joinRef, this.joinRef, this.topic, event, payload]);
   }
 
   /** Handles the inputs in order, while each completes at once; waits on one that does not. */

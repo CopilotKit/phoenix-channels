@@ -221,7 +221,10 @@ export async function startModel(
     const J = joined.joinRef;
     const end = (how: "phx_close" | "phx_error"): void => {
       to.topics.delete(topic);
-      frame(to, JSON.stringify([J, J, topic, how, {}]));
+      frame(
+        to,
+        JSON.stringify([J, J, topic, how, how === "phx_error" ? { reason: "channel_crash" } : {}]),
+      );
     };
     if (event === "phx_leave") {
       frame(to, reply(J, ref, topic, "ok", {}));
