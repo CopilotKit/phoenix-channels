@@ -281,6 +281,13 @@ pnpm install
 pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:exports
 ```
 
+## Release
+
+To release, change `version` in `package.json` in a pull request and merge it to `main`. The
+`Release` workflow (`.github/workflows/publish-release.yml`) then publishes that version to npm
+with trusted publishing and provenance, and makes the `v<version>` tag and GitHub release. If
+the version is already on npm, the workflow does nothing.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Maintained by CopilotKit.
