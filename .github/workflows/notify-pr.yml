@@ -1,6 +1,6 @@
 name: PR Notification
 on:
-  pull_request_target:
+  pull_request:
     types: [opened]
 permissions: {}
 jobs:
